@@ -1,1 +1,810 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevLog — 15년의 코드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-2: #f0f0f2;
+      --ink: #1d1d1f;
+      --ink-2: #6e6e73;
+      --ink-3: #aeaeb2;
+      --accent: #0071e3;
+      --accent-soft: #e8f1fb;
+      --border: rgba(0,0,0,0.08);
+      --border-strong: rgba(0,0,0,0.14);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 12px rgba(0,0,0,0.06);
+      --shadow-md: 0 8px 32px rgba(0,0,0,0.10);
+      --shadow-lg: 0 20px 60px rgba(0,0,0,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', 'Apple SD Gothic Neo', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(245,245,247,0.82);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--border-strong);
+    }
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 28px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 13px;
+      color: var(--ink-2);
+      text-decoration: none;
+      transition: color 0.2s;
+      font-weight: 400;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* ─── MAIN LAYOUT ─── */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 28px 80px;
+    }
+
+    /* ─── HERO SECTION ─── */
+    .hero {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 48px;
+      padding: 64px 0 56px;
+      align-items: start;
+    }
+
+    /* ─── PROFILE CARD ─── */
+    .profile-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      border: 0.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 80px;
+    }
+    .avatar-wrap {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      margin-bottom: 20px;
+    }
+    .avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1c1c1e 0%, #3a3a3c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 500;
+      color: #fff;
+      letter-spacing: -0.03em;
+    }
+    .avatar-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 22px;
+      height: 22px;
+      background: var(--accent);
+      border-radius: 50%;
+      border: 2.5px solid var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-badge svg { width: 10px; height: 10px; fill: #fff; }
+
+    .profile-name {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .profile-role {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .profile-bio {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.7;
+      margin-bottom: 24px;
+      font-weight: 300;
+    }
+    .profile-bio strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .stat-item {
+      background: var(--surface-2);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .stat-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: -0.03em;
+      line-height: 1;
+      margin-bottom: 3px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--ink-3);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .profile-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+    .tag {
+      font-size: 11px;
+      background: var(--surface-2);
+      color: var(--ink-2);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 400;
+      border: 0.5px solid var(--border);
+    }
+
+    .profile-links {
+      display: flex;
+      gap: 10px;
+    }
+    .profile-link {
+      flex: 1;
+      text-align: center;
+      font-size: 12px;
+      padding: 9px 0;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .profile-link.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .profile-link.primary:hover { background: #0062c4; }
+    .profile-link.secondary {
+      background: var(--surface-2);
+      color: var(--ink-2);
+      border: 0.5px solid var(--border);
+    }
+    .profile-link.secondary:hover { color: var(--ink); background: var(--border); }
+
+    /* ─── RIGHT COLUMN ─── */
+    .right-col {}
+
+    .featured-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .featured-label::after {
+      content: '';
+      flex: 1;
+      height: 0.5px;
+      background: var(--border-strong);
+    }
+
+    /* ─── FEATURED POST ─── */
+    .featured-post {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 0.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: box-shadow 0.3s, transform 0.3s;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+    }
+    .featured-post:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .featured-post-visual {
+      height: 200px;
+      background: linear-gradient(135deg, #1c1c1e 0%, #2d2d30 40%, #1a1a2e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .featured-post-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 50%, rgba(0,113,227,0.15) 0%, transparent 60%),
+                  radial-gradient(circle at 80% 80%, rgba(100,60,180,0.1) 0%, transparent 50%);
+    }
+    .featured-post-visual code-glyph {
+      display: block;
+    }
+    .visual-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: rgba(255,255,255,0.15);
+      line-height: 1.8;
+      padding: 24px 32px;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+    .visual-code .hl { color: rgba(0,113,227,0.7); }
+    .visual-code .hl2 { color: rgba(100,200,150,0.6); }
+    .visual-code .hl3 { color: rgba(255,180,80,0.5); }
+    .featured-tag {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(0,113,227,0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+      letter-spacing: 0.02em;
+    }
+    .featured-post-body { padding: 24px 28px; }
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .post-category {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+    .post-date {
+      font-size: 12px;
+      color: var(--ink-3);
+      font-weight: 300;
+    }
+    .post-read-time {
+      font-size: 12px;
+      color: var(--ink-3);
+      font-weight: 300;
+      margin-left: auto;
+    }
+    .post-dot {
+      width: 3px;
+      height: 3px;
+      background: var(--border-strong);
+      border-radius: 50%;
+    }
+    .featured-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      color: var(--ink);
+    }
+    .featured-excerpt {
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ─── POST LIST ─── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      margin-top: 52px;
+    }
+    .section-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .section-more {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.2s;
+    }
+    .section-more:hover { opacity: 0.7; }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .post-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 22px 22px;
+      border: 0.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: box-shadow 0.25s, transform 0.25s;
+      text-decoration: none;
+      display: block;
+      color: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+    .post-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .post-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .post-card:hover::before { opacity: 1; }
+    .post-card.c-blue::before { background: #0071e3; }
+    .post-card.c-purple::before { background: #7f77dd; }
+    .post-card.c-teal::before { background: #1d9e75; }
+    .post-card.c-amber::before { background: #ba7517; }
+
+    .card-category {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .cat-arch { background: #e8f1fb; color: #0071e3; }
+    .cat-perf { background: #e1f5ee; color: #0f6e56; }
+    .cat-ai { background: #eeedfe; color: #534ab7; }
+    .cat-career { background: #faeeda; color: #854f0b; }
+    .cat-oss { background: #faece7; color: #993c1d; }
+
+    .card-title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    .card-excerpt {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.65;
+      margin-bottom: 16px;
+      font-weight: 300;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-date { font-size: 11.5px; color: var(--ink-3); font-weight: 300; }
+    .card-read { font-size: 11.5px; color: var(--ink-3); font-weight: 300; margin-left: auto; }
+    .views-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--ink-3);
+      background: var(--surface-2);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* ─── TALL CARD ─── */
+    .posts-grid-tall {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    /* ─── NEWSLETTER ─── */
+    .newsletter-bar {
+      margin-top: 52px;
+      background: var(--ink);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .newsletter-text h3 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .newsletter-text p {
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 300;
+    }
+    .newsletter-form {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .newsletter-input {
+      background: rgba(255,255,255,0.08);
+      border: 0.5px solid rgba(255,255,255,0.2);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 13.5px;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      width: 220px;
+      transition: border-color 0.2s;
+    }
+    .newsletter-input::placeholder { color: rgba(255,255,255,0.3); }
+    .newsletter-input:focus { border-color: rgba(255,255,255,0.4); }
+    .newsletter-btn {
+      background: #fff;
+      color: var(--ink);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .newsletter-btn:hover { background: var(--accent); color: #fff; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 0.5px solid var(--border-strong);
+      margin-top: 64px;
+      padding: 32px 28px;
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-left {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .footer-left span { color: var(--ink-2); }
+    .footer-right {
+      font-size: 12px;
+      color: var(--ink-3);
+      font-weight: 300;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .profile-card { animation: fadeUp 0.5s ease both; }
+    .featured-post { animation: fadeUp 0.55s ease 0.05s both; }
+    .post-card { animation: fadeUp 0.5s ease both; }
+    .post-card:nth-child(1) { animation-delay: 0.1s; }
+    .post-card:nth-child(2) { animation-delay: 0.15s; }
+    .post-card:nth-child(3) { animation-delay: 0.2s; }
+    .post-card:nth-child(4) { animation-delay: 0.25s; }
+    .post-card:nth-child(5) { animation-delay: 0.3s; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .profile-card { position: static; }
+      .posts-grid { grid-template-columns: 1fr; }
+      .posts-grid-tall { grid-template-columns: 1fr; }
+      .newsletter-bar { flex-direction: column; align-items: flex-start; }
+      .newsletter-form { width: 100%; }
+      .newsletter-input { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <a class="nav-logo" href="#"><span>//</span> devlog</a>
+      <ul class="nav-links">
+        <li><a href="#">글 목록</a></li>
+        <li><a href="#">시리즈</a></li>
+        <li><a href="#">오픈소스</a></li>
+        <li><a href="#">연락하기</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="page">
+    <div class="hero">
+
+      <!-- 프로필 카드 -->
+      <aside>
+        <div class="profile-card">
+          <div class="avatar-wrap">
+            <div class="avatar">KD</div>
+            <div class="avatar-badge">
+              <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"/></svg>
+            </div>
+          </div>
+          <div class="profile-name">김도현</div>
+          <div class="profile-role">Senior Engineer · 15 years</div>
+          <p class="profile-bio">
+            대규모 분산 시스템을 설계하고, <strong>수십만 사용자</strong>가 쓰는 서비스를 만들어 왔습니다. 좋은 코드는 문장처럼 읽혀야 한다고 믿습니다.
+          </p>
+
+          <div class="profile-stats">
+            <div class="stat-item">
+              <div class="stat-number">247</div>
+              <div class="stat-label">게시글</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">1.2M</div>
+              <div class="stat-label">누적 방문자</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">15yr</div>
+              <div class="stat-label">현업 경력</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-number">38</div>
+              <div class="stat-label">오픈소스 PR</div>
+            </div>
+          </div>
+
+          <div class="profile-tags">
+            <span class="tag">Java</span>
+            <span class="tag">Go</span>
+            <span class="tag">K8s</span>
+            <span class="tag">AWS</span>
+            <span class="tag">DDD</span>
+            <span class="tag">MSA</span>
+          </div>
+
+          <div class="profile-links">
+            <a href="#" class="profile-link primary">GitHub</a>
+            <a href="#" class="profile-link secondary">이력서</a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 오른쪽 메인 -->
+      <div class="right-col">
+        <div class="featured-label">Featured</div>
+
+        <a href="#" class="featured-post">
+          <div class="featured-post-visual">
+            <div class="visual-code">
+              <span class="hl">@Service</span><br/>
+              <span style="color:rgba(255,255,255,0.18)">public class </span><span class="hl2">EventDrivenOrderService</span><span style="color:rgba(255,255,255,0.18)"> {</span><br/>
+              <span style="color:rgba(255,255,255,0.1)">&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="hl3">@Transactional</span><br/>
+              <span style="color:rgba(255,255,255,0.18)">&nbsp;&nbsp;&nbsp;&nbsp;public void </span><span class="hl2">placeOrder</span><span style="color:rgba(255,255,255,0.1)">(OrderCommand cmd) {</span><br/>
+              <span style="color:rgba(255,255,255,0.1)">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// 15년이 담긴 한 줄</span><br/>
+              <span style="color:rgba(255,255,255,0.18)">&nbsp;&nbsp;&nbsp;&nbsp;}<br/>}</span>
+            </div>
+            <div class="featured-tag">추천 글</div>
+          </div>
+          <div class="featured-post-body">
+            <div class="post-meta">
+              <span class="post-category">ARCHITECTURE</span>
+              <span class="post-dot"></span>
+              <span class="post-date">2025년 3월 12일</span>
+              <span class="post-read-time">14분 읽기</span>
+            </div>
+            <h2 class="featured-title">이벤트 기반 아키텍처를 15년 동안 쓰면서 배운 것들</h2>
+            <p class="featured-excerpt">Kafka를 처음 도입하던 날부터 지금까지, 수백만 건의 이벤트를 처리하며 실수하고 다시 설계하기를 반복했습니다. 그 모든 경험을 여기에 정리했습니다.</p>
+          </div>
+        </a>
+
+        <!-- 섹션 헤더 -->
+        <div class="section-header">
+          <h2 class="section-title">최근 게시글</h2>
+          <a href="#" class="section-more">모두 보기 →</a>
+        </div>
+
+        <div class="posts-grid">
+          <a href="#" class="post-card c-blue" style="text-decoration:none;color:inherit;">
+            <span class="card-category cat-perf">Performance</span>
+            <h3 class="card-title">JVM GC 튜닝, 이제 두렵지 않다</h3>
+            <p class="card-excerpt">G1에서 ZGC로 넘어오면서 P99 레이턴시를 40% 줄인 실제 사례와 모니터링 전략을 공유합니다.</p>
+            <div class="card-footer">
+              <span class="card-date">3월 5일</span>
+              <span class="views-badge">2.4k</span>
+              <span class="card-read">9분</span>
+            </div>
+          </a>
+
+          <a href="#" class="post-card c-purple" style="text-decoration:none;color:inherit;">
+            <span class="card-category cat-ai">AI Engineering</span>
+            <h3 class="card-title">백엔드 개발자가 RAG를 직접 구현해보며 느낀 것</h3>
+            <p class="card-excerpt">LLM 호출 한 줄로 끝나지 않는, 프로덕션 RAG 파이프라인의 현실적인 설계 고민들.</p>
+            <div class="card-footer">
+              <span class="card-date">2월 22일</span>
+              <span class="views-badge">5.1k</span>
+              <span class="card-read">12분</span>
+            </div>
+          </a>
+
+          <a href="#" class="post-card c-teal" style="text-decoration:none;color:inherit;">
+            <span class="card-category cat-arch">Architecture</span>
+            <h3 class="card-title">모놀리스를 MSA로 분해할 때 제일 먼저 할 일</h3>
+            <p class="card-excerpt">도메인 경계를 먼저 긋지 않으면, 마이크로서비스는 그냥 분산된 모놀리스가 됩니다.</p>
+            <div class="card-footer">
+              <span class="card-date">2월 14일</span>
+              <span class="views-badge">8.7k</span>
+              <span class="card-read">11분</span>
+            </div>
+          </a>
+
+          <a href="#" class="post-card c-amber" style="text-decoration:none;color:inherit;">
+            <span class="card-category cat-career">Career</span>
+            <h3 class="card-title">시니어 개발자가 되고 나서야 보이는 것들</h3>
+            <p class="card-excerpt">기술보다 더 어려운 것이 있다는 걸 알게 되는 데에 10년이 걸렸습니다.</p>
+            <div class="card-footer">
+              <span class="card-date">2월 1일</span>
+              <span class="views-badge">21k</span>
+              <span class="card-read">8분</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="posts-grid-tall">
+          <a href="#" class="post-card c-blue" style="text-decoration:none;color:inherit;">
+            <span class="card-category cat-oss">Open Source</span>
+            <h3 class="card-title">내가 기여한 오픈소스 PR이 머지되는 방법</h3>
+            <p class="card-excerpt">컨트리뷰션 입문자가 자주 저지르는 실수와, 메인테이너 관점에서 좋은 PR의 조건.</p>
+            <div class="card-footer">
+              <span class="card-date">1월 18일</span>
+              <span class="views-badge">3.9k</span>
+              <span class="card-read">7분</span>
+            </div>
+          </a>
+
+          <a href="#" class="post-card c-purple" style="text-decoration:none;color:inherit;">
+            <span class="card-category cat-arch">Deep Dive</span>
+            <h3 class="card-title">Spring의 @Transactional은 어떻게 동작하는가</h3>
+            <p class="card-excerpt">AOP 프록시부터 트랜잭션 매니저 내부까지, 코드로 직접 파고들어 봅니다.</p>
+            <div class="card-footer">
+              <span class="card-date">1월 9일</span>
+              <span class="views-badge">11k</span>
+              <span class="card-read">16분</span>
+            </div>
+          </a>
+
+          <a href="#" class="post-card c-teal" style="text-decoration:none;color:inherit;">
+            <span class="card-category cat-perf">Infra</span>
+            <h3 class="card-title">Kubernetes에서 Java 앱을 잘 운영하는 법</h3>
+            <p class="card-excerpt">리소스 요청, Liveness Probe, Graceful Shutdown — 놓치면 장애가 됩니다.</p>
+            <div class="card-footer">
+              <span class="card-date">12월 30일</span>
+              <span class="views-badge">6.2k</span>
+              <span class="card-read">10분</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- 뉴스레터 -->
+        <div class="newsletter-bar">
+          <div class="newsletter-text">
+            <h3>주 1회, 읽을 만한 것만</h3>
+            <p>새 글과 업계 인사이트를 메일로 받아보세요. 언제든 구독 해지 가능합니다.</p>
+          </div>
+          <div class="newsletter-form">
+            <input class="newsletter-input" type="email" placeholder="이메일 주소" />
+            <button class="newsletter-btn">구독하기</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-left">
+        <span>// devlog</span> &nbsp;·&nbsp; since 2010
+      </div>
+      <div class="footer-right">© 2025 김도현. 무단 복제 금지.</div>
+    </div>
+  </footer>
+
+</body>
+</html>
